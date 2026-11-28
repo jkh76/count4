@@ -55,8 +55,11 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 .icon-btn{width:40px;height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--line);
   display:grid;place-items:center;font-size:18px}
 .icon-btn.text{width:auto;padding:0 12px;font-size:14px;font-weight:700}
-.top-mid{flex:1;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
-.pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13.5px;
+.top-mid{flex:1;min-width:0;display:flex;justify-content:center;gap:6px;flex-wrap:nowrap}
+#game{overflow-y:auto;overflow-x:hidden}
+#game .game-main{flex:1 0 auto}
+.target .dlv{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 9px;align-self:center}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:13px;overflow:hidden;text-overflow:ellipsis;
   font-variant-numeric:tabular-nums;white-space:nowrap}
 .pill b{font-weight:800}
 .pill.warn{border-color:var(--accent);color:#fff;background:#3a1518}
@@ -206,13 +209,12 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
     <div class="top-mid">
       <div class="pill" id="pillTime">⏱ <b>0:00</b></div>
       <div class="pill" id="pillScore">맞힘 <b>0</b></div>
-      <div class="pill" id="pillDiff">보통</div>
     </div>
     <button class="icon-btn text" id="rulesBtn2">규칙</button>
   </div>
   <div class="game-main">
     <div class="board-col">
-      <div class="target"><span>타깃</span><b id="targetNum">0</b></div>
+      <div class="target"><span class="dlv" id="pillDiff">보통</span><span>타깃</span><b id="targetNum">0</b></div>
       <div class="board-wrap" id="boardWrap"><div class="board" id="board"></div><div class="overlay" id="overlay"></div></div>
     </div>
     <div class="panel" id="panel">
@@ -494,6 +496,7 @@ function startGame(mode){
   $('revealBtn').classList.toggle('hidden',S.mode==='challenge');
   $('aux').classList.toggle('single',S.mode==='challenge');
   showScreen('game');
+  requestAnimationFrame(fitBoard);
   if(S.mode==='challenge') S.endAt=performance.now()+S.minutes*60000;
   S.lastTick=-1;
   newProblem();
@@ -512,7 +515,7 @@ function newProblem(){
   setLbl('네모 개수');
   setMsg(p.type==='empty'?`빈 판! 합이 ${p.target}인 네모를 모두 세세요`:'합이 타깃인 네모는 몇 개?','info');
   $('lock').classList.remove('show');
-  updateInput(); updateAux(); updateScore();
+  updateInput(); updateAux(); updateScore(); fitBoard();
   if(G()){
     G().from('#board .cell',{opacity:0,scale:.7,duration:.28,ease:'back.out(1.6)',stagger:{amount:.35,from:'random'}});
     G().fromTo('#targetNum',{scale:1.6,opacity:0},{scale:1,opacity:1,duration:.4,ease:'back.out(2)'});
@@ -689,6 +692,23 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Backspace') press('back');
   else if(e.key==='Enter'){ if(S.status==='playing') press('ok'); else next(); }
 });
+function fitBoard(){
+  const game=$('game'); if(!game.classList.contains('active')) return;
+  const wrap=$('boardWrap'), H=window.innerHeight, W=document.documentElement.clientWidth;
+  const land=window.matchMedia('(orientation:landscape) and (min-aspect-ratio:5/4)').matches;
+  const top=document.querySelector('#game .topbar').offsetHeight;
+  const tgt=document.querySelector('#game .target').offsetHeight;
+  const panel=$('panel').offsetHeight;
+  let size;
+  if(land){ size=Math.min(H-top-tgt-36, W*0.56, 640); }
+  else{ size=Math.min(H-top-tgt-panel-48, W*0.94, 540); }
+  size=Math.max(200,Math.floor(size));
+  if(Math.abs((parseFloat(wrap.style.width)||0)-size)>1){ wrap.style.width=size+'px'; }
+  if(S.p) fitFont($('board'),S.p.grid.length);
+}
+window.addEventListener('resize',fitBoard);
+window.addEventListener('orientationchange',()=>setTimeout(fitBoard,200));
+if(window.visualViewport) visualViewport.addEventListener('resize',fitBoard);
 const ro=new ResizeObserver(()=>{
   if(S.p) fitFont($('board'),S.p.grid.length);
   const rb=$('rvBoard'); if(rb.children.length) fitFont(rb,Math.round(Math.sqrt(rb.children.length)));
