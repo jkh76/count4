@@ -58,7 +58,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 .top-mid{flex:1;min-width:0;display:flex;justify-content:center;gap:6px;flex-wrap:nowrap}
 #game{overflow-y:auto;overflow-x:hidden}
 #game .game-main{flex:1 0 auto}
-.target .dlv{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 9px;align-self:center}
+.target .dlv{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 10px;line-height:1}
 .pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:13px;overflow:hidden;text-overflow:ellipsis;
   font-variant-numeric:tabular-nums;white-space:nowrap}
 .pill b{font-weight:800}
@@ -67,7 +67,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 .game-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;
   padding:0 14px 14px;min-height:0}
 .board-col{display:flex;flex-direction:column;align-items:center;gap:10px}
-.target{display:flex;align-items:baseline;gap:10px}
+.target{display:flex;align-items:center;gap:10px}
+.target>span{line-height:1}
 .target span{color:var(--muted);font-size:14px;font-weight:600;letter-spacing:1px}
 .target b{font-size:44px;font-weight:900;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums;
   text-shadow:0 0 22px #f5b30155}
